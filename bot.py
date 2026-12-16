@@ -90,7 +90,10 @@ async def pre_checkout_handler(query: PreCheckoutQuery):
 
 @dp.message(F.successful_payment)
 async def success_payment_handler(message: Message):
-    lang = get_lang(message.from_user)
+    async def ask_gemini(text: str) -> str:
+    host = "https://googleapis.com"
+    path = "/v1beta/models/gemini-2.0-flash:generateContent"
+    url = f"https://{host}{path}?key={GEMINI_API_KEY}"
     user_id = message.from_user.id
     user_credits[user_id] = get_credits(user_id) + 10
     await message.answer(TEXTS[lang]["pay_ok"].format(credits=user_credits[user_id]))
