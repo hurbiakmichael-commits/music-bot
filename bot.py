@@ -39,7 +39,7 @@ TEXTS = {
         "pay_ok": "🎉 Оплата пройшла успішно! Нараховано +10 пошуків.\nТвій поточний баланс: **{credits}** спроб. Напиши слова пісні!",
         "searching": "🔍 Шукаю трек за твоїм описом...",
         "left": "💡 Залишилося спроб: **{credits}**",
-        "error": "⚠️ Сталася помилка під час пошуку. Спробуй перефразувати запит пізніше."
+        "error": "⚠️ Помилка: {err}"
     },
     "ru": {
         "start": "👋 Привет! Я ИИ-бот для поиска музыки.\n\nНапиши мне любые слова из песни, перевод или описание клипа — и я найду трек!\n🎁 У тебя есть **{credits}** бесплатных попыток поиска.",
@@ -51,7 +51,7 @@ TEXTS = {
         "pay_ok": "🎉 Оплата прошла успешно! Начислено +10 поисков.\nТвой текущий баланс: **{credits}** попыток. Напиши слова песни!",
         "searching": "🔍 Ищу трек по твоему описанию...",
         "left": "💡 Осталось попыток: **{credits}**",
-        "error": "⚠️ Произошла ошибка при поиске. Попробуй перефразировать запрос позже."
+        "error": "⚠️ Ошибка: {err}"
     },
     "en": {
         "start": "👋 Hi! I'm an AI music finder bot.\n\nSend me any lyrics, a rough translation, or a description of the song — and I'll find the track!\n🎁 You have **{credits}** free searches.",
@@ -63,7 +63,7 @@ TEXTS = {
         "pay_ok": "🎉 Payment successful! +10 searches added.\nYour current balance: **{credits}** searches. Send me some lyrics!",
         "searching": "🔍 Searching for the track...",
         "left": "💡 Searches left: **{credits}**",
-        "error": "⚠️ An error occurred while searching. Please try rephrasing your request later."
+        "error": "⚠️ Error: {err}"
     }
 }
 
@@ -128,17 +128,16 @@ async def search_music(message: Message):
 
     try:
         response = ai_client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="gemini-2.0-flash",
             contents=prompt
         )
         user_credits[user_id] -= 1
         left_text = TEXTS[lang]["left"].format(credits=user_credits[user_id])
         await wait_msg.edit_text(
-            f"{response.text}\n\n{left_text}",
-            parse_mode="Markdown"
+            f"{response.text}\n\n{left_text}"
         )
-    except Exception:
-        await wait_msg.edit_text(TEXTS[lang]["error"])
+    except Exception as e:
+        await wait_msg.edit_text(TEXTS[lang]["error"].format(err=str(e)))
 
 async def health_check(request):
     return web.Response(text="Bot is running!")
@@ -157,4 +156,3 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
-  
